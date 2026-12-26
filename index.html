@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LiSA・Uru・milet 曲とCDとセトリの記録</title>
+<meta name="description" content="LiSAとUruとmiletの楽曲とCDとライブのセトリをまとめた非公式ファンサイトです">
+<style>
+:root{--ink:#2b2622;--sub:#6f655c;--paper:#faf6ef;--card:#fffdf8;--line:#e3d9c8;--lisa:#c0392b;--uru:#4a6b8a;--milet:#2e7d6b;--accent:#8a5a2b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;line-height:1.7}
+header{max-width:960px;margin:0 auto;padding:36px 20px 8px}
+h1{font-family:"Hiragino Mincho ProN","Noto Serif JP",serif;font-size:clamp(24px,5vw,36px);margin:0 0 6px;font-weight:600}
+.lead{color:var(--sub);margin:0 0 4px;font-size:15px}
+.counts{display:flex;gap:18px;flex-wrap:wrap;margin:16px 0 4px;font-size:14px}
+.counts b{font-size:20px;font-family:Georgia,serif}
+main{max-width:960px;margin:0 auto;padding:12px 20px 40px}
+.controls{position:sticky;top:0;background:var(--paper);padding:12px 0 10px;z-index:5;border-bottom:1px solid var(--line)}
+input[type=search]{width:100%;padding:12px 14px;font-size:16px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+button.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:6px 14px;border-radius:999px;font-size:14px;cursor:pointer}
+button.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+button.chip[data-artist=LiSA].on{background:var(--lisa);border-color:var(--lisa)}
+button.chip[data-artist=Uru].on{background:var(--uru);border-color:var(--uru)}
+button.chip[data-artist=milet].on{background:var(--milet);border-color:var(--milet)}
+select{padding:6px 10px;border:1px solid var(--line);border-radius:999px;background:var(--card);font-size:14px;color:var(--ink)}
+.meta{color:var(--sub);font-size:13px;margin:14px 2px 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:10px 0}
+.card h3{margin:0;font-size:17px;font-weight:600}
+.tag{display:inline-block;font-size:11px;padding:1px 8px;border-radius:999px;color:#fff;margin-right:6px;vertical-align:2px}
+.tag.LiSA{background:var(--lisa)}.tag.Uru{background:var(--uru)}.tag.milet{background:var(--milet)}
+.tag.plain{background:#efe7d8;color:var(--sub)}
+.sub{color:var(--sub);font-size:13px;margin-top:2px}
+details{margin-top:8px}
+summary{cursor:pointer;color:var(--accent);font-size:14px}
+ol,ul{margin:8px 0;padding-left:24px}
+li{margin:2px 0}
+a{color:var(--accent)}
+.songlink{background:none;border:none;padding:0;font:inherit;color:var(--ink);cursor:pointer;text-align:left}
+.songlink:hover{text-decoration:underline}
+footer{max-width:960px;margin:0 auto;padding:0 20px 36px;color:var(--sub);font-size:13px}
+footer section{border-top:1px solid var(--line);padding-top:16px;margin-top:24px}
+.ver{text-align:center;margin-top:28px;font-size:12px;color:#a99c8a}
+@media(max-width:560px){header{padding-top:24px}.card{padding:12px}}
+</style>
+</head>
+<body>
+<header>
+<h1>LiSA・Uru・milet<br>曲とCDとセトリの記録</h1>
+<p class="lead">三人の楽曲とCDとライブのセットリストを一か所に集めた非公式ファンサイトです。曲名で探すと収録CDと演奏された公演の両方へたどれます。</p>
+<div class="counts" id="counts"></div>
+</header>
+<main>
+<div class="controls">
+<input type="search" id="q" placeholder="曲名やCD名や公演名で探す" aria-label="検索">
+<div class="row" id="tabs">
+<button class="chip on" data-tab="songs">曲</button>
+<button class="chip" data-tab="cds">CD</button>
+<button class="chip" data-tab="setlists">セトリ</button>
+</div>
+<div class="row" id="artists">
+<button class="chip on" data-artist="all">全員</button>
+<button class="chip" data-artist="LiSA">LiSA</button>
+<button class="chip" data-artist="Uru">Uru</button>
+<button class="chip" data-artist="milet">milet</button>
+<select id="cat" aria-label="区分">
+<option value="all">区分は全部</option>
+<option value="solo">ソロ</option>
+<option value="collab">コラボ</option>
+<option value="guest">参加と客演</option>
+<option value="cover">カバー</option>
+<option value="provided">提供</option>
+<option value="streaming">配信限定</option>
+</select>
+<select id="sort" aria-label="並び順">
+<option value="new">新しい順</option>
+<option value="old">古い順</option>
+<option value="name">名前順</option>
+</select>
+</div>
+</div>
+<p class="meta" id="meta"></p>
+<div id="list"></div>
+</main>
+<footer>
+<section>
+<h2 style="font-size:16px">このサイトについて</h2>
+<p>公式とは関係のない非公式ファンサイトです。アーティスト画像やジャケット画像は使わず文字だけでまとめています。出典は公式サイトとSony Music公式とWikipediaとライブレポートなど確認できたものだけを各項目に付けています。</p>
+<p>網羅の範囲と限界も正直に書いておきます。CDはシングルとアルバムとEPとベストと参加盤などCD発売分を中心に集めていて映像作品単体と配信限定盤はCD一覧には入れていません。曲は収録CDと配信限定とコラボと参加とカバーと提供まで確認できた範囲で集めていてバージョン違いとインストとTVサイズは原曲にまとめています。セトリは全公演ではなくツアーの代表公演と主要な単独公演とフェス出演のうち曲順まで確認できたものだけを載せていて確認できない公演は作っていません。カップリング曲など一部に未収録の可能性があります。</p>
+<p id="notes"></p>
+</section>
+<p class="ver">バージョン v1.0</p>
+</footer>
+<script>
+const CAT={solo:"ソロ",collab:"コラボ",guest:"参加と客演",cover:"カバー",provided:"提供"};
+const TYPE={single:"シングル",album:"アルバム",ep:"EP",best:"ベスト",live:"ライブ盤",other:"参加盤ほか"};
+let DATA=[],tab="songs",artist="all";
+const norm=s=>(s||"").toLowerCase().replace(/[\s　・･\-ー~〜!！?？'"’‘“”「」『』()（）]/g,"");
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+async function load(){
+  const files=["data/lisa.json","data/uru.json","data/milet.json"];
+  DATA=await Promise.all(files.map(f=>fetch(f).then(r=>r.json())));
+  const ns=DATA.reduce((a,d)=>a+d.songs.length,0),nc=DATA.reduce((a,d)=>a+d.discography.length,0),nl=DATA.reduce((a,d)=>a+d.setlists.length,0);
+  document.getElementById("counts").innerHTML=`<span>曲 <b>${ns}</b></span><span>CD <b>${nc}</b></span><span>セトリ <b>${nl}</b></span>`+DATA.map(d=>`<span>${esc(d.artist)} 曲${d.songs.length}・CD${d.discography.length}・セトリ${d.setlists.length}</span>`).join("");
+  document.getElementById("notes").innerHTML=DATA.map(d=>`<strong>${esc(d.artist)}</strong> ${esc(d.notes)}`).join("<br><br>");
+  render();
+}
+function items(){
+  const q=norm(document.getElementById("q").value),cat=document.getElementById("cat").value,sort=document.getElementById("sort").value;
+  let out=[];
+  for(const d of DATA){
+    if(artist!=="all"&&d.artist!==artist)continue;
+    if(tab==="songs")for(const s of d.songs){
+      if(cat==="streaming"&&!s.streaming_only)continue;
+      if(cat!=="all"&&cat!=="streaming"&&s.category!==cat)continue;
+      const hay=norm(s.title+" "+(s.with||"")+" "+(s.albums||[]).join(" ")+" "+(s.tieup||""));
+      if(q&&!hay.includes(q))continue;
+      out.push({d,s,date:String(s.year||""),name:s.title});
+    }
+    if(tab==="cds")for(const c of d.discography){
+      if(cat!=="all"&&cat!=="streaming")continue;
+      const hay=norm(c.title+" "+(c.tracks||[]).join(" "));
+      if(q&&!hay.includes(q))continue;
+      out.push({d,c,date:c.release_date||"",name:c.title});
+    }
+    if(tab==="setlists")for(const l of d.setlists){
+      if(cat!=="all"&&cat!=="streaming")continue;
+      const hay=norm(l.event+" "+l.venue+" "+(l.songs||[]).join(" "));
+      if(q&&!hay.includes(q))continue;
+      out.push({d,l,date:l.date||"",name:l.event});
+    }
+  }
+  out.sort((a,b)=>sort==="name"?a.name.localeCompare(b.name,"ja"):sort==="old"?a.date.localeCompare(b.date):b.date.localeCompare(a.date));
+  return out;
+}
+function setlistsOf(d,title){const n=norm(title);return d.setlists.filter(l=>(l.songs||[]).some(s=>norm(s)===n));}
+function render(){
+  const list=items(),el=document.getElementById("list");
+  document.getElementById("meta").textContent=list.length+"件を表示しています";
+  el.innerHTML=list.map(({d,s,c,l})=>{
+    if(s){
+      const sets=setlistsOf(d,s.title);
+      return `<article class="card"><h3><span class="tag ${d.artist}">${esc(d.artist)}</span>${esc(s.title)}</h3>
+      <div class="sub">${esc(s.year||"")}年 ・ ${esc(CAT[s.category]||s.category||"")}${s.with?" ・ 相手は"+esc(s.with):""}${s.streaming_only?" ・ 配信限定":""}${s.tieup?" ・ "+esc(s.tieup):""}</div>
+      <details><summary>収録CDと演奏された公演を見る</summary>
+      <p class="sub">収録CD</p>${s.albums&&s.albums.length?"<ul>"+s.albums.map(a=>`<li><button class="songlink" onclick="jump('${esc(a).replace(/'/g,"")}','cds')">${esc(a)}</button></li>`).join("")+"</ul>":"<p class=sub>CD収録は確認できていません</p>"}
+      <p class="sub">このサイトのセトリで演奏が確認できた公演</p>${sets.length?"<ul>"+sets.map(x=>`<li>${esc(x.date)} ${esc(x.event)}（${esc(x.venue)}）</li>`).join("")+"</ul>":"<p class=sub>収録セトリの中では確認できていません</p>"}
+      ${s.source?`<p class="sub">出典 <a href="${esc(s.source)}" target="_blank" rel="noopener">${esc(s.source)}</a></p>`:""}
+      </details></article>`;
+    }
+    if(c)return `<article class="card"><h3><span class="tag ${d.artist}">${esc(d.artist)}</span>${esc(c.title)}</h3>
+      <div class="sub">${esc(c.release_date||"")} ・ ${esc(TYPE[c.type]||c.type||"")}${c.formats?" ・ "+esc(c.formats):""}</div>
+      ${c.tracks&&c.tracks.length?`<details><summary>収録曲 ${c.tracks.length}曲を見る</summary><ol>${c.tracks.map(t=>`<li><button class="songlink" onclick="jump('${esc(t).replace(/'/g,"")}','songs')">${esc(t)}</button></li>`).join("")}</ol></details>`:""}
+      ${c.source?`<p class="sub">出典 <a href="${esc(c.source)}" target="_blank" rel="noopener">${esc(c.source)}</a></p>`:""}</article>`;
+    return `<article class="card"><h3><span class="tag ${d.artist}">${esc(d.artist)}</span>${esc(l.event)}</h3>
+      <div class="sub">${esc(l.date)} ・ ${esc(l.venue)} ・ ${l.songs.length}曲${l.note?" ・ "+esc(l.note):""}</div>
+      <details><summary>セトリを見る</summary><ol>${l.songs.map(t=>`<li><button class="songlink" onclick="jump('${esc(t).replace(/'/g,"")}','songs')">${esc(t)}</button></li>`).join("")}</ol></details>
+      ${l.source?`<p class="sub">出典 <a href="${esc(l.source)}" target="_blank" rel="noopener">${esc(l.source)}</a></p>`:""}</article>`;
+  }).join("")||"<p class=meta>当てはまるものがありませんでした</p>";
+}
+function jump(q,t){tab=t;document.querySelectorAll("#tabs .chip").forEach(b=>b.classList.toggle("on",b.dataset.tab===t));document.getElementById("q").value=q;render();window.scrollTo({top:0,behavior:"smooth"});}
+document.getElementById("q").addEventListener("input",render);
+document.getElementById("cat").addEventListener("change",render);
+document.getElementById("sort").addEventListener("change",render);
+document.querySelectorAll("#tabs .chip").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;document.querySelectorAll("#tabs .chip").forEach(x=>x.classList.toggle("on",x===b));render();});
+document.querySelectorAll("#artists .chip").forEach(b=>b.onclick=()=>{artist=b.dataset.artist;document.querySelectorAll("#artists .chip").forEach(x=>x.classList.toggle("on",x===b));render();});
+load();
+</script>
+</body>
+</html>
