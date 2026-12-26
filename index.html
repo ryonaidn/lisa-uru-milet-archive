@@ -106,6 +106,8 @@ footer section{border-top:1px solid var(--line);padding-top:16px;margin-top:24px
 <option value="cover">カバー</option>
 <option value="provided">提供</option>
 <option value="streaming">配信限定</option>
+<option value="version">バージョン違いだけ</option>
+<option value="noversion">バージョン違いを除く</option>
 </select>
 <select id="sort" aria-label="並び順">
 <option value="new">新しい順</option>
@@ -121,10 +123,10 @@ footer section{border-top:1px solid var(--line);padding-top:16px;margin-top:24px
 <section>
 <h2 style="font-size:16px">このサイトについて</h2>
 <p>公式とは関係のない非公式ファンサイトです。アーティスト画像やジャケット画像は使わず文字だけでまとめています。出典は公式サイトとSony Music公式とWikipediaとライブレポートなど確認できたものだけを各項目に付けています。</p>
-<p>網羅の範囲と限界も正直に書いておきます。盤の一覧にはシングルとアルバムとEPとベストと参加盤に加えて映像作品単体と配信限定盤も区分付きで入れていて形態の違いも確認できた範囲で書いています。曲はカップリング曲と配信限定とコラボと参加とカバーと提供まで確認できた範囲で集めていてインストやTVサイズやライブ音源などのバージョン違いは原曲の詳細にバージョン一覧として分けていて曲数には数えていません。セトリは全公演ではなくツアーの代表公演と主要な単独公演とフェス出演のうち曲順まで確認できたものだけを載せていて確認できない公演は作っていません。初回盤付属映像の全曲目など一部に未収録の可能性があります。</p>
+<p>網羅の範囲と限界も正直に書いておきます。盤の一覧にはシングルとアルバムとEPとベストと参加盤に加えて映像作品単体と配信限定盤も区分付きで入れていて形態の違いも確認できた範囲で書いています。曲はカップリング曲と配信限定とコラボと参加とカバーと提供まで確認できた範囲で集めていてインストやTVサイズやライブ音源などのバージョン違いは原曲とは別項目として分けて表示していて件数は原曲数とバージョン違い数と合計の内訳を明記しています。セトリは全公演ではなくツアーの代表公演と主要な単独公演とフェス出演のうち曲順まで確認できたものだけを載せていて確認できない公演は作っていません。初回盤付属映像の全曲目など一部に未収録の可能性があります。</p>
 <p id="notes"></p>
 </section>
-<p class="ver">バージョン v1.2</p>
+<p class="ver">バージョン v1.3</p>
 </footer>
 <script>
 const CAT={solo:"ソロ",collab:"コラボ",guest:"参加と客演",cover:"カバー",provided:"提供"};
@@ -135,8 +137,8 @@ const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&g
 async function load(){
   const files=["data/lisa.json","data/uru.json","data/milet.json"];
   DATA=await Promise.all(files.map(f=>fetch(f).then(r=>r.json())));
-  const ns=DATA.reduce((a,d)=>a+d.songs.length,0),nc=DATA.reduce((a,d)=>a+d.discography.length,0),nl=DATA.reduce((a,d)=>a+d.setlists.length,0);
-  document.getElementById("counts").innerHTML=`<span>曲 <b>${ns}</b></span><span>CD <b>${nc}</b></span><span>セトリ <b>${nl}</b></span>`+DATA.map(d=>`<span>${esc(d.artist)} 曲${d.songs.length}・盤${d.discography.length}・セトリ${d.setlists.length}</span>`).join("");
+  const ns=DATA.reduce((a,d)=>a+d.songs.length,0),nv=DATA.reduce((a,d)=>a+d.songs.reduce((x,s)=>x+(s.versions||[]).length,0),0),nc=DATA.reduce((a,d)=>a+d.discography.length,0),nl=DATA.reduce((a,d)=>a+d.setlists.length,0);
+  document.getElementById("counts").innerHTML=`<span>原曲 <b>${ns}</b></span><span>バージョン違い <b>${nv}</b></span><span>曲の合計 <b>${ns+nv}</b></span><span>盤 <b>${nc}</b></span><span>セトリ <b>${nl}</b></span>`+DATA.map(d=>{const v=d.songs.reduce((x,s)=>x+(s.versions||[]).length,0);return `<span>${esc(d.artist)} 原曲${d.songs.length}・バージョン違い${v}・合計${d.songs.length+v}・盤${d.discography.length}・セトリ${d.setlists.length}</span>`;}).join("");
   document.getElementById("notes").innerHTML=DATA.map(d=>`<strong>${esc(d.artist)}</strong> ${esc(d.notes)}`).join("<br><br>");
   render();
 }
@@ -146,11 +148,16 @@ function items(){
   for(const d of DATA){
     if(artist!=="all"&&d.artist!==artist)continue;
     if(tab==="songs")for(const s of d.songs){
-      if(cat==="streaming"&&!s.streaming_only)continue;
-      if(cat!=="all"&&cat!=="streaming"&&s.category!==cat)continue;
-      const hay=norm(s.title+" "+(s.with||"")+" "+(s.albums||[]).join(" ")+" "+(s.tieup||"")+" "+(s.versions||[]).join(" "));
-      if(q&&!hay.includes(q))continue;
-      out.push({d,s,date:String(s.year||""),name:s.title});
+      const entries=[{title:s.title,isVersion:false}].concat((s.versions||[]).map(v=>({title:v,isVersion:true})));
+      for(const e of entries){
+        if(cat==="version"&&!e.isVersion)continue;
+        if(cat==="noversion"&&e.isVersion)continue;
+        if(cat==="streaming"&&!s.streaming_only&&!(e.isVersion&&e.title.includes("配信限定")))continue;
+        if(cat!=="all"&&cat!=="streaming"&&cat!=="version"&&cat!=="noversion"&&s.category!==cat)continue;
+        const hay=norm(e.title+" "+s.title+" "+(s.with||"")+" "+(s.albums||[]).join(" ")+" "+(s.tieup||""));
+        if(q&&!hay.includes(q))continue;
+        out.push({d,s,entry:e,date:String(s.year||""),name:e.title});
+      }
     }
     if(tab==="cds")for(const c of d.discography){
       if(cat!=="all"&&cat!=="streaming")continue;
@@ -171,7 +178,8 @@ function items(){
 function setlistsOf(d,title){const n=norm(title);return d.setlists.filter(l=>(l.songs||[]).some(s=>norm(s)===n));}
 function render(){
   const list=items(),el=document.getElementById("list");
-  document.getElementById("meta").textContent=list.length+"件を表示しています";
+  if(tab==="songs"){const a=list.filter(x=>!x.entry.isVersion).length,b=list.length-a;document.getElementById("meta").textContent=list.length+"件を表示しています（原曲"+a+"件とバージョン違い"+b+"件）";}
+  else document.getElementById("meta").textContent=list.length+"件を表示しています";
   window._sets=list;
   if(tab==="setlists"){
     const groups=[];const seen=new Map();
@@ -191,14 +199,14 @@ function render(){
     }).join("")||"<p class=meta>当てはまるものがありませんでした</p>";
     return;
   }
-  el.innerHTML=list.map(({d,s,c,l},idx)=>{
+  el.innerHTML=list.map(({d,s,c,l,entry},idx)=>{
     if(s){
       const sets=setlistsOf(d,s.title);
-      return `<article class="card"><h3><span class="tag ${d.artist}">${esc(d.artist)}</span>${esc(s.title)}</h3>
-      <div class="sub">${esc(s.year||"")}年 ・ ${esc(CAT[s.category]||s.category||"")}${s.with?" ・ 相手は"+esc(s.with):""}${s.streaming_only?" ・ 配信限定":""}${s.tieup?" ・ "+esc(s.tieup):""}</div>
+      return `<article class="card"><h3><span class="tag ${d.artist}">${esc(d.artist)}</span>${entry.isVersion?'<span class="tag plain">バージョン違い</span>':""}${esc(entry.title)}</h3>
+      <div class="sub">${esc(s.year||"")}年 ・ ${esc(CAT[s.category]||s.category||"")}${entry.isVersion?" ・ 原曲は"+esc(s.title):""}${s.with?" ・ 相手は"+esc(s.with):""}${s.streaming_only?" ・ 配信限定":""}${s.tieup?" ・ "+esc(s.tieup):""}</div>
       <details><summary>収録CDと演奏された公演を見る</summary>
       <p class="sub">収録CD</p>${s.albums&&s.albums.length?"<ul>"+s.albums.map(a=>`<li><button class="songlink" onclick="jump('${esc(a).replace(/'/g,"")}','cds')">${esc(a)}</button></li>`).join("")+"</ul>":"<p class=sub>CD収録は確認できていません</p>"}
-      ${s.versions&&s.versions.length?`<p class="sub">バージョン違い（曲数には数えていません）</p><ul>${s.versions.map(v=>`<li>${esc(v)}</li>`).join("")}</ul>`:""}
+      ${s.versions&&s.versions.length?`<p class="sub">この原曲のバージョン違い（別項目でも表示しています）</p><ul>${s.versions.map(v=>`<li>${esc(v)}</li>`).join("")}</ul>`:""}
       <p class="sub">このサイトのセトリで演奏が確認できた公演</p>${sets.length?"<ul>"+sets.map(x=>`<li>${esc(x.date)} ${esc(x.event)}（${esc(x.venue)}）</li>`).join("")+"</ul>":"<p class=sub>収録セトリの中では確認できていません</p>"}
       ${s.source?`<p class="sub">出典 <a href="${esc(s.source)}" target="_blank" rel="noopener">${esc(s.source)}</a></p>`:""}
       </details></article>`;
