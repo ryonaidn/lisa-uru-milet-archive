@@ -55,6 +55,20 @@ ol.setlist li{margin:3px 0;line-height:1.55}
 .setbody .songlink{font-size:16px}
 .setfoot{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 22px 14px;background:#f7efe0;font-size:12px;color:var(--sub)}
 .savebtn{border:1px solid var(--line);background:#fffdf8;border-radius:999px;padding:5px 14px;font-size:13px;cursor:pointer;color:var(--ink)}
+
+.slider{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.slider::-webkit-scrollbar{display:none}
+.slide{min-width:100%;scroll-snap-align:start}
+.cover{min-height:300px;display:flex;flex-direction:column;justify-content:flex-end}
+.cover .bigdate{font-family:Georgia,serif;font-size:34px;line-height:1.2;position:relative;z-index:1}
+.cover .hint{margin-top:14px;font-size:13px;opacity:.95;position:relative;z-index:1}
+.cover .shows{font-size:13px;opacity:.94;position:relative;z-index:1;margin-top:8px;line-height:1.6}
+.slidehead{color:#fff;padding:14px 22px;font-size:14px}
+.slidehead.LiSA{background:linear-gradient(135deg,#7e1d14,#c0392b)}
+.slidehead.Uru{background:linear-gradient(135deg,#22384f,#4a6b8a)}
+.slidehead.milet{background:linear-gradient(135deg,#13453a,#2e7d6b)}
+.slidenav{display:flex;justify-content:space-between;align-items:center;padding:8px 16px;background:#efe4cf;font-size:13px;color:var(--sub)}
+.slidenav button{border:1px solid var(--line);background:#fffdf8;border-radius:999px;padding:4px 14px;cursor:pointer;color:var(--ink)}
 @media(max-width:560px){.sethead{padding:16px 16px 12px}.sethead h3{font-size:19px}.setbody{padding:12px 16px 14px}.setbody .songlink{font-size:15px}.setfoot{padding:8px 16px 12px}}
 a{color:var(--accent)}
 .songlink{background:none;border:none;padding:0;font:inherit;color:var(--ink);cursor:pointer;text-align:left}
@@ -110,7 +124,7 @@ footer section{border-top:1px solid var(--line);padding-top:16px;margin-top:24px
 <p>網羅の範囲と限界も正直に書いておきます。盤の一覧にはシングルとアルバムとEPとベストと参加盤に加えて映像作品単体と配信限定盤も区分付きで入れていて形態の違いも確認できた範囲で書いています。曲はカップリング曲と配信限定とコラボと参加とカバーと提供まで確認できた範囲で集めていてインストやTVサイズやライブ音源などのバージョン違いは原曲の詳細にバージョン一覧として分けていて曲数には数えていません。セトリは全公演ではなくツアーの代表公演と主要な単独公演とフェス出演のうち曲順まで確認できたものだけを載せていて確認できない公演は作っていません。初回盤付属映像の全曲目など一部に未収録の可能性があります。</p>
 <p id="notes"></p>
 </section>
-<p class="ver">バージョン v1.1</p>
+<p class="ver">バージョン v1.2</p>
 </footer>
 <script>
 const CAT={solo:"ソロ",collab:"コラボ",guest:"参加と客演",cover:"カバー",provided:"提供"};
@@ -159,6 +173,24 @@ function render(){
   const list=items(),el=document.getElementById("list");
   document.getElementById("meta").textContent=list.length+"件を表示しています";
   window._sets=list;
+  if(tab==="setlists"){
+    const groups=[];const seen=new Map();
+    for(const it of list){const key=it.d.artist+"|"+it.l.songs.join("|");
+      if(seen.has(key))seen.get(key).shows.push(it);else{const g={d:it.d,l:it.l,shows:[it]};seen.set(key,g);groups.push(g);}}
+    window._groups=groups;
+    document.getElementById("meta").textContent=groups.length+"枠を表示しています（公演は"+list.length+"件で曲順が同じものはまとめています）";
+    el.innerHTML=groups.map((g,gi)=>{
+      const shows=g.shows.map(x=>`${esc(x.l.date)} ${esc(x.l.venue)}`).join("<br>");
+      const events=[...new Set(g.shows.map(x=>x.l.event))].map(esc).join("<br>");
+      return `<article class="card setcard"><div class="slider" id="slider${gi}" onscroll="slidePos(${gi})">
+      <div class="slide"><div class="sethead ${g.d.artist} cover"><div class="who">${esc(g.d.artist)} SETLIST</div><h3>${events}</h3><div class="bigdate">${esc(g.l.date)}</div><div class="shows">${shows} ・ 全${g.l.songs.length}曲${g.shows.length>1?" ・ 同じ曲順の公演"+g.shows.length+"件":""}</div><div class="hint">横にスライドすると2枚目にセトリが出るよ →</div></div></div>
+      <div class="slide"><div class="slidehead ${g.d.artist}">${esc(g.d.artist)} ・ ${esc(g.l.event)} ・ セトリ全${g.l.songs.length}曲</div><div class="setbody"><ol>${g.l.songs.map(t=>`<li><button class="songlink" onclick="jump('${esc(t).replace(/'/g,"")}','songs')">${esc(t)}</button></li>`).join("")}</ol></div></div>
+      </div>
+      <div class="slidenav"><button onclick="slideTo(${gi},0)">1枚目 表紙</button><span id="pos${gi}">1 / 2</span><button onclick="slideTo(${gi},1)">2枚目 セトリ</button></div>
+      <div class="setfoot"><span>${g.l.source?`出典 <a href="${esc(g.l.source)}" target="_blank" rel="noopener">リンク</a>`:""}</span><button class="savebtn" onclick="saveGroup(${gi})">セトリを画像で保存</button></div></article>`;
+    }).join("")||"<p class=meta>当てはまるものがありませんでした</p>";
+    return;
+  }
   el.innerHTML=list.map(({d,s,c,l},idx)=>{
     if(s){
       const sets=setlistsOf(d,s.title);
@@ -181,6 +213,10 @@ function render(){
   }).join("")||"<p class=meta>当てはまるものがありませんでした</p>";
 }
 
+
+function slideTo(gi,n){const el=document.getElementById("slider"+gi);el.scrollTo({left:n*el.clientWidth,behavior:"smooth"});}
+function slidePos(gi){const el=document.getElementById("slider"+gi);const n=Math.round(el.scrollLeft/el.clientWidth)+1;document.getElementById("pos"+gi).textContent=n+" / 2";}
+function saveGroup(gi){const g=window._groups[gi];window._sets=[{d:g.d,l:g.l}];saveSet(0);}
 function saveSet(i){
   const {d,l}=window._sets[i];const W=900,pad=64,headH=230,rowH=52;
   const H=headH+pad+l.songs.length*rowH+90;
