@@ -35,6 +35,27 @@ details{margin-top:8px}
 summary{cursor:pointer;color:var(--accent);font-size:14px}
 ol,ul{margin:8px 0;padding-left:24px}
 li{margin:2px 0}
+ol.setlist{margin:10px 0 4px;padding-left:28px}
+ol.setlist li{margin:3px 0;line-height:1.55}
+.setcard{border:none;padding:0;overflow:hidden;border-radius:16px;box-shadow:0 6px 22px rgba(60,45,25,.14)}
+.sethead{color:#fff;padding:20px 22px 16px;position:relative;overflow:hidden}
+.sethead::after{content:"";position:absolute;right:-40px;top:-40px;width:170px;height:170px;border-radius:50%;background:rgba(255,255,255,.16)}
+.sethead::before{content:"";position:absolute;right:46px;bottom:-70px;width:130px;height:130px;border-radius:50%;border:2px solid rgba(255,255,255,.35)}
+.sethead.LiSA{background:linear-gradient(135deg,#7e1d14,#c0392b 55%,#e07a4a)}
+.sethead.Uru{background:linear-gradient(135deg,#22384f,#4a6b8a 55%,#7fa3bd)}
+.sethead.milet{background:linear-gradient(135deg,#13453a,#2e7d6b 55%,#57a98f)}
+.sethead .who{font-size:12px;letter-spacing:.35em;opacity:.9}
+.sethead h3{font-family:"Hiragino Mincho ProN","Noto Serif JP",serif;font-size:22px;line-height:1.4;margin:4px 0 6px;position:relative;z-index:1}
+.sethead .where{font-size:13px;opacity:.92;position:relative;z-index:1}
+.setbody{background:linear-gradient(180deg,#fffdf8,#f7efe0);padding:16px 22px 18px}
+.setbody ol{list-style:none;margin:0;padding:0;counter-reset:trk}
+.setbody li{counter-increment:trk;display:flex;gap:12px;align-items:baseline;padding:5px 0;border-bottom:1px dotted #d8c9ae;margin:0}
+.setbody li:last-child{border-bottom:none}
+.setbody li::before{content:counter(trk,decimal-leading-zero);font-family:Georgia,serif;font-size:13px;color:var(--accent);min-width:26px}
+.setbody .songlink{font-size:16px}
+.setfoot{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 22px 14px;background:#f7efe0;font-size:12px;color:var(--sub)}
+.savebtn{border:1px solid var(--line);background:#fffdf8;border-radius:999px;padding:5px 14px;font-size:13px;cursor:pointer;color:var(--ink)}
+@media(max-width:560px){.sethead{padding:16px 16px 12px}.sethead h3{font-size:19px}.setbody{padding:12px 16px 14px}.setbody .songlink{font-size:15px}.setfoot{padding:8px 16px 12px}}
 a{color:var(--accent)}
 .songlink{background:none;border:none;padding:0;font:inherit;color:var(--ink);cursor:pointer;text-align:left}
 .songlink:hover{text-decoration:underline}
@@ -55,7 +76,7 @@ footer section{border-top:1px solid var(--line);padding-top:16px;margin-top:24px
 <input type="search" id="q" placeholder="曲名やCD名や公演名で探す" aria-label="検索">
 <div class="row" id="tabs">
 <button class="chip on" data-tab="songs">曲</button>
-<button class="chip" data-tab="cds">CD</button>
+<button class="chip" data-tab="cds">CDと映像と配信</button>
 <button class="chip" data-tab="setlists">セトリ</button>
 </div>
 <div class="row" id="artists">
@@ -86,14 +107,14 @@ footer section{border-top:1px solid var(--line);padding-top:16px;margin-top:24px
 <section>
 <h2 style="font-size:16px">このサイトについて</h2>
 <p>公式とは関係のない非公式ファンサイトです。アーティスト画像やジャケット画像は使わず文字だけでまとめています。出典は公式サイトとSony Music公式とWikipediaとライブレポートなど確認できたものだけを各項目に付けています。</p>
-<p>網羅の範囲と限界も正直に書いておきます。CDはシングルとアルバムとEPとベストと参加盤などCD発売分を中心に集めていて映像作品単体と配信限定盤はCD一覧には入れていません。曲は収録CDと配信限定とコラボと参加とカバーと提供まで確認できた範囲で集めていてバージョン違いとインストとTVサイズは原曲にまとめています。セトリは全公演ではなくツアーの代表公演と主要な単独公演とフェス出演のうち曲順まで確認できたものだけを載せていて確認できない公演は作っていません。カップリング曲など一部に未収録の可能性があります。</p>
+<p>網羅の範囲と限界も正直に書いておきます。盤の一覧にはシングルとアルバムとEPとベストと参加盤に加えて映像作品単体と配信限定盤も区分付きで入れていて形態の違いも確認できた範囲で書いています。曲はカップリング曲と配信限定とコラボと参加とカバーと提供まで確認できた範囲で集めていてインストやTVサイズやライブ音源などのバージョン違いは原曲の詳細にバージョン一覧として分けていて曲数には数えていません。セトリは全公演ではなくツアーの代表公演と主要な単独公演とフェス出演のうち曲順まで確認できたものだけを載せていて確認できない公演は作っていません。初回盤付属映像の全曲目など一部に未収録の可能性があります。</p>
 <p id="notes"></p>
 </section>
-<p class="ver">バージョン v1.0</p>
+<p class="ver">バージョン v1.1</p>
 </footer>
 <script>
 const CAT={solo:"ソロ",collab:"コラボ",guest:"参加と客演",cover:"カバー",provided:"提供"};
-const TYPE={single:"シングル",album:"アルバム",ep:"EP",best:"ベスト",live:"ライブ盤",other:"参加盤ほか"};
+const TYPE={single:"シングル",album:"アルバム",ep:"EP",best:"ベスト",live:"ライブ盤",video:"映像作品",streaming:"配信限定盤",other:"参加盤ほか"};
 let DATA=[],tab="songs",artist="all";
 const norm=s=>(s||"").toLowerCase().replace(/[\s　・･\-ー~〜!！?？'"’‘“”「」『』()（）]/g,"");
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -101,7 +122,7 @@ async function load(){
   const files=["data/lisa.json","data/uru.json","data/milet.json"];
   DATA=await Promise.all(files.map(f=>fetch(f).then(r=>r.json())));
   const ns=DATA.reduce((a,d)=>a+d.songs.length,0),nc=DATA.reduce((a,d)=>a+d.discography.length,0),nl=DATA.reduce((a,d)=>a+d.setlists.length,0);
-  document.getElementById("counts").innerHTML=`<span>曲 <b>${ns}</b></span><span>CD <b>${nc}</b></span><span>セトリ <b>${nl}</b></span>`+DATA.map(d=>`<span>${esc(d.artist)} 曲${d.songs.length}・CD${d.discography.length}・セトリ${d.setlists.length}</span>`).join("");
+  document.getElementById("counts").innerHTML=`<span>曲 <b>${ns}</b></span><span>CD <b>${nc}</b></span><span>セトリ <b>${nl}</b></span>`+DATA.map(d=>`<span>${esc(d.artist)} 曲${d.songs.length}・盤${d.discography.length}・セトリ${d.setlists.length}</span>`).join("");
   document.getElementById("notes").innerHTML=DATA.map(d=>`<strong>${esc(d.artist)}</strong> ${esc(d.notes)}`).join("<br><br>");
   render();
 }
@@ -113,7 +134,7 @@ function items(){
     if(tab==="songs")for(const s of d.songs){
       if(cat==="streaming"&&!s.streaming_only)continue;
       if(cat!=="all"&&cat!=="streaming"&&s.category!==cat)continue;
-      const hay=norm(s.title+" "+(s.with||"")+" "+(s.albums||[]).join(" ")+" "+(s.tieup||""));
+      const hay=norm(s.title+" "+(s.with||"")+" "+(s.albums||[]).join(" ")+" "+(s.tieup||"")+" "+(s.versions||[]).join(" "));
       if(q&&!hay.includes(q))continue;
       out.push({d,s,date:String(s.year||""),name:s.title});
     }
@@ -137,13 +158,15 @@ function setlistsOf(d,title){const n=norm(title);return d.setlists.filter(l=>(l.
 function render(){
   const list=items(),el=document.getElementById("list");
   document.getElementById("meta").textContent=list.length+"件を表示しています";
-  el.innerHTML=list.map(({d,s,c,l})=>{
+  window._sets=list;
+  el.innerHTML=list.map(({d,s,c,l},idx)=>{
     if(s){
       const sets=setlistsOf(d,s.title);
       return `<article class="card"><h3><span class="tag ${d.artist}">${esc(d.artist)}</span>${esc(s.title)}</h3>
       <div class="sub">${esc(s.year||"")}年 ・ ${esc(CAT[s.category]||s.category||"")}${s.with?" ・ 相手は"+esc(s.with):""}${s.streaming_only?" ・ 配信限定":""}${s.tieup?" ・ "+esc(s.tieup):""}</div>
       <details><summary>収録CDと演奏された公演を見る</summary>
       <p class="sub">収録CD</p>${s.albums&&s.albums.length?"<ul>"+s.albums.map(a=>`<li><button class="songlink" onclick="jump('${esc(a).replace(/'/g,"")}','cds')">${esc(a)}</button></li>`).join("")+"</ul>":"<p class=sub>CD収録は確認できていません</p>"}
+      ${s.versions&&s.versions.length?`<p class="sub">バージョン違い（曲数には数えていません）</p><ul>${s.versions.map(v=>`<li>${esc(v)}</li>`).join("")}</ul>`:""}
       <p class="sub">このサイトのセトリで演奏が確認できた公演</p>${sets.length?"<ul>"+sets.map(x=>`<li>${esc(x.date)} ${esc(x.event)}（${esc(x.venue)}）</li>`).join("")+"</ul>":"<p class=sub>収録セトリの中では確認できていません</p>"}
       ${s.source?`<p class="sub">出典 <a href="${esc(s.source)}" target="_blank" rel="noopener">${esc(s.source)}</a></p>`:""}
       </details></article>`;
@@ -152,11 +175,32 @@ function render(){
       <div class="sub">${esc(c.release_date||"")} ・ ${esc(TYPE[c.type]||c.type||"")}${c.formats?" ・ "+esc(c.formats):""}</div>
       ${c.tracks&&c.tracks.length?`<details><summary>収録曲 ${c.tracks.length}曲を見る</summary><ol>${c.tracks.map(t=>`<li><button class="songlink" onclick="jump('${esc(t).replace(/'/g,"")}','songs')">${esc(t)}</button></li>`).join("")}</ol></details>`:""}
       ${c.source?`<p class="sub">出典 <a href="${esc(c.source)}" target="_blank" rel="noopener">${esc(c.source)}</a></p>`:""}</article>`;
-    return `<article class="card"><h3><span class="tag ${d.artist}">${esc(d.artist)}</span>${esc(l.event)}</h3>
-      <div class="sub">${esc(l.date)} ・ ${esc(l.venue)} ・ ${l.songs.length}曲${l.note?" ・ "+esc(l.note):""}</div>
-      <details><summary>セトリを見る</summary><ol>${l.songs.map(t=>`<li><button class="songlink" onclick="jump('${esc(t).replace(/'/g,"")}','songs')">${esc(t)}</button></li>`).join("")}</ol></details>
-      ${l.source?`<p class="sub">出典 <a href="${esc(l.source)}" target="_blank" rel="noopener">${esc(l.source)}</a></p>`:""}</article>`;
+    return `<article class="card setcard"><div class="sethead ${d.artist}"><div class="who">${esc(d.artist)} SETLIST</div><h3>${esc(l.event)}</h3><div class="where">${esc(l.date)} ・ ${esc(l.venue)} ・ 全${l.songs.length}曲${l.note?" ・ "+esc(l.note):""}</div></div>
+      <div class="setbody"><ol>${l.songs.map(t=>`<li><button class="songlink" onclick="jump('${esc(t).replace(/'/g,"")}','songs')">${esc(t)}</button></li>`).join("")}</ol></div>
+      <div class="setfoot"><span>${l.source?`出典 <a href="${esc(l.source)}" target="_blank" rel="noopener">リンク</a>`:""}</span><button class="savebtn" onclick="saveSet(${idx})">画像で保存</button></div></article>`;
   }).join("")||"<p class=meta>当てはまるものがありませんでした</p>";
+}
+
+function saveSet(i){
+  const {d,l}=window._sets[i];const W=900,pad=64,headH=230,rowH=52;
+  const H=headH+pad+l.songs.length*rowH+90;
+  const cv=document.createElement("canvas");cv.width=W;cv.height=H;const x=cv.getContext("2d");
+  const cols={LiSA:["#7e1d14","#e07a4a"],Uru:["#22384f","#7fa3bd"],milet:["#13453a","#57a98f"]}[d.artist]||["#333","#888"];
+  const g=x.createLinearGradient(0,0,W,headH);g.addColorStop(0,cols[0]);g.addColorStop(1,cols[1]);
+  x.fillStyle="#f7efe0";x.fillRect(0,0,W,H);x.fillStyle=g;x.fillRect(0,0,W,headH);
+  x.fillStyle="rgba(255,255,255,.16)";x.beginPath();x.arc(W-60,30,150,0,7);x.fill();
+  x.fillStyle="#fff";x.font="600 24px sans-serif";x.fillText(d.artist+"  SETLIST",pad,66);
+  x.font="600 40px serif";
+  const words=l.event;let line="",yy=122;
+  for(const ch of words){if(x.measureText(line+ch).width>W-pad*2){x.fillText(line,pad,yy);yy+=48;line=ch;}else line+=ch;}
+  x.fillText(line,pad,yy);
+  x.font="26px sans-serif";x.globalAlpha=.92;x.fillText(l.date+" ・ "+l.venue+" ・ 全"+l.songs.length+"曲",pad,headH-34);x.globalAlpha=1;
+  let y=headH+pad;
+  l.songs.forEach((t,n)=>{x.fillStyle="#8a5a2b";x.font="24px Georgia,serif";x.fillText(String(n+1).padStart(2,"0"),pad,y);
+    x.fillStyle="#2b2622";x.font="30px sans-serif";x.fillText(t,pad+64,y);
+    x.strokeStyle="#d8c9ae";x.setLineDash([2,5]);x.beginPath();x.moveTo(pad,y+16);x.lineTo(W-pad,y+16);x.stroke();y+=rowH;});
+  x.setLineDash([]);x.fillStyle="#6f655c";x.font="22px sans-serif";x.fillText("LiSA・Uru・milet 曲とCDとセトリの記録（非公式）",pad,H-36);
+  const a=document.createElement("a");a.download=d.artist+"-"+l.date+"-setlist.png";a.href=cv.toDataURL("image/png");a.click();
 }
 function jump(q,t){tab=t;document.querySelectorAll("#tabs .chip").forEach(b=>b.classList.toggle("on",b.dataset.tab===t));document.getElementById("q").value=q;render();window.scrollTo({top:0,behavior:"smooth"});}
 document.getElementById("q").addEventListener("input",render);
