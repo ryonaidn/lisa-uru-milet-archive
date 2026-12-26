@@ -8,7 +8,7 @@
 <style>
 :root{--ink:#2b2622;--sub:#6f655c;--paper:#faf6ef;--card:#fffdf8;--line:#e3d9c8;--lisa:#c0392b;--uru:#4a6b8a;--milet:#2e7d6b;--accent:#8a5a2b}
 *{box-sizing:border-box}
-body{margin:0;background:var(--paper);color:var(--ink);font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;line-height:1.7}
+body{margin:0;background:radial-gradient(circle at 8% 0,rgba(192,57,43,.14),transparent 34%),radial-gradient(circle at 92% 4%,rgba(46,125,107,.16),transparent 36%),radial-gradient(circle at 50% 0,rgba(74,107,138,.13),transparent 40%),var(--paper);color:var(--ink);font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;line-height:1.7}
 header{max-width:960px;margin:0 auto;padding:36px 20px 8px}
 h1{font-family:"Hiragino Mincho ProN","Noto Serif JP",serif;font-size:clamp(24px,5vw,36px);margin:0 0 6px;font-weight:600}
 .lead{color:var(--sub);margin:0 0 4px;font-size:15px}
@@ -76,6 +76,21 @@ a{color:var(--accent)}
 footer{max-width:960px;margin:0 auto;padding:0 20px 36px;color:var(--sub);font-size:13px}
 footer section{border-top:1px solid var(--line);padding-top:16px;margin-top:24px}
 .ver{text-align:center;margin-top:28px;font-size:12px;color:#a99c8a}
+.hero{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:22px 0 6px}
+.panel{border-radius:18px;overflow:hidden;color:#fff;box-shadow:0 10px 28px rgba(60,45,25,.2);position:relative}
+.panel.LiSA{background:linear-gradient(150deg,#6d140c,#c0392b 58%,#e8845a)}
+.panel.Uru{background:linear-gradient(150deg,#182c40,#4a6b8a 58%,#93b4cc)}
+.panel.milet{background:linear-gradient(150deg,#0d352c,#2e7d6b 58%,#6cb79f)}
+.panel .cap{padding:16px 18px 10px;position:relative;z-index:1}
+.panel .cap::after{content:"";position:absolute;right:-34px;top:-34px;width:120px;height:120px;border-radius:50%;border:2px solid rgba(255,255,255,.4);box-shadow:0 0 0 18px rgba(255,255,255,.08)}
+.panel .name{font-family:"Hiragino Mincho ProN","Noto Serif JP",serif;font-size:30px;line-height:1.15}
+.panel .motif{font-size:12px;letter-spacing:.28em;opacity:.92;margin-top:4px}
+.panel iframe{width:100%;aspect-ratio:16/9;border:0;display:block;background:#000}
+.panel .song{padding:10px 18px 14px;font-size:13px;opacity:.96}
+.counts span{background:rgba(255,253,248,.82);border:1px solid var(--line);border-radius:999px;padding:4px 12px}
+.card{box-shadow:0 3px 14px rgba(60,45,25,.06)}
+h1{background:linear-gradient(90deg,var(--lisa),var(--uru),var(--milet));-webkit-background-clip:text;background-clip:text;color:transparent}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.panel .name{font-size:26px}}
 @media(max-width:560px){header{padding-top:24px}.card{padding:12px}}
 </style>
 </head>
@@ -84,6 +99,11 @@ footer section{border-top:1px solid var(--line);padding-top:16px;margin-top:24px
 <h1>LiSA・Uru・milet<br>曲とCDとセトリの記録</h1>
 <p class="lead">三人の楽曲とCDとライブのセットリストを一か所に集めた非公式ファンサイトです。曲名で探すと収録CDと演奏された公演の両方へたどれます。</p>
 <div class="counts" id="counts"></div>
+<div class="hero">
+<section class="panel LiSA"><div class="cap"><div class="name">LiSA</div><div class="motif">RED STAGE</div></div><iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/x1FV6IrjZCY?rel=0" title="LiSA 紅蓮華 公式ミュージッククリップ" allowfullscreen></iframe><div class="song">公式動画の埋め込みで紅蓮華のミュージッククリップが見られます</div></section>
+<section class="panel Uru"><div class="cap"><div class="name">Uru</div><div class="motif">BLUE MOON</div></div><iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/BpoHUSwms9I?rel=0" title="Uru ライブ映像ダイジェスト 公式動画" allowfullscreen></iframe><div class="song">公式動画の埋め込みでライブ映像ダイジェストが見られます</div></section>
+<section class="panel milet"><div class="cap"><div class="name">milet</div><div class="motif">GREEN GLASS</div></div><iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/pHLC_uhnrxk?rel=0" title="milet inside you 公式ミュージックビデオ" allowfullscreen></iframe><div class="song">公式動画の埋め込みでinside youのミュージックビデオが見られます</div></section>
+</div>
 </header>
 <main>
 <div class="controls">
@@ -122,11 +142,11 @@ footer section{border-top:1px solid var(--line);padding-top:16px;margin-top:24px
 <footer>
 <section>
 <h2 style="font-size:16px">このサイトについて</h2>
-<p>公式とは関係のない非公式ファンサイトです。アーティスト画像やジャケット画像は使わず文字だけでまとめています。出典は公式サイトとSony Music公式とWikipediaとライブレポートなど確認できたものだけを各項目に付けています。</p>
+<p>公式とは関係のない非公式ファンサイトです。アーティスト写真やジャケット画像は転載せず本人の姿は公式動画の埋め込みで見られる形にしています。装飾は三人の色を使った自作のデザインです。出典は公式サイトとSony Music公式とWikipediaとライブレポートなど確認できたものだけを各項目に付けています。</p>
 <p>網羅の範囲と限界も正直に書いておきます。盤の一覧にはシングルとアルバムとEPとベストと参加盤に加えて映像作品単体と配信限定盤も区分付きで入れていて形態の違いも確認できた範囲で書いています。曲はカップリング曲と配信限定とコラボと参加とカバーと提供まで確認できた範囲で集めていてインストやTVサイズやライブ音源などのバージョン違いは原曲とは別項目として分けて表示していて件数は原曲数とバージョン違い数と合計の内訳を明記しています。セトリは全公演ではなくツアーの代表公演と主要な単独公演とフェス出演のうち曲順まで確認できたものだけを載せていて確認できない公演は作っていません。初回盤付属映像の全曲目など一部に未収録の可能性があります。</p>
 <p id="notes"></p>
 </section>
-<p class="ver">バージョン v1.3</p>
+<p class="ver">バージョン v1.4</p>
 </footer>
 <script>
 const CAT={solo:"ソロ",collab:"コラボ",guest:"参加と客演",cover:"カバー",provided:"提供"};
